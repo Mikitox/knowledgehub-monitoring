@@ -4,17 +4,18 @@ This file accompanies the code. The progress report describes the test results. 
 
 ## 1. Checks with no Azure deployment
 
-Python 3.12 and the packages in both requirements files cover the local tests. Bicep CLI is a separate dependency. These commands work from the repository root with the Python environment activated.
+Python 3.12 and the packages in both requirements files cover the local tests. Bicep CLI is a separate dependency. These commands work from the case-study-2 directory with the Python environment activated.
 
 ```text
 python -m unittest discover -s tests -v
 python scripts/local_check.py
 python scripts/check_tools.py
+python scripts/compose_check.py
 python scripts/check_templates.py
 python scripts/build_release.py release/new-build.zip
 ```
 
-The release builder only includes app.py, storage.py, wsgi.py and requirements.txt. It refuses to overwrite an existing archive. The template checker compiles all five entry points into a temporary directory, tests the selected configuration properties, then verifies rejection of three deliberately altered copies in memory.
+The release builder only includes app.py, storage.py, wsgi.py and requirements.txt. It refuses to overwrite an existing archive. The template checker compiles all five entry points into a temporary directory, tests the selected configuration properties, then verifies rejection of three deliberately altered infrastructure copies in memory. It also compiles the network example without VPN secrets and rejects deliberately enabled gateway, resolver and database-setup flags. The Compose checker uses a fresh disposable local project, a generated session key and the loopback test port; it does not change an existing project.
 
 ### MySQL reproduction
 

@@ -21,7 +21,8 @@ class Collector(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         sessions = patch("transport.requests.Session")
-        self.post = sessions.start().return_value.__enter__.return_value.post
+        self.session = sessions.start().return_value.__enter__.return_value
+        self.post = self.session.post
         self.addCleanup(sessions.stop)
 
     def test_exact_payload_and_https(self):
@@ -30,6 +31,7 @@ class Collector(unittest.TestCase):
         options = self.post.call_args.kwargs
         self.assertEqual(options["json"], dict(hostname="test", metric="cpu", value=0.0))
         self.assertFalse(options["allow_redirects"])
+        self.assertIs(self.session.trust_env, False)
         self.assertIn("timeout", options)
         self.assertEqual(options["headers"]["X-API-Key"], os.environ["KH_API_KEY"])
 

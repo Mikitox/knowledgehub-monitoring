@@ -4,6 +4,7 @@ from copy import deepcopy
 from ipaddress import ip_network
 from itertools import combinations
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -75,6 +76,14 @@ def controls(build):
     ensure("defaultValue" not in build["budget"]["parameters"]["monthlyLimit"],"Budget must be explicit")
 
 
+def validate_network_example(params):
+    settings = params["parameters"]
+    for key in ("enableVpn", "enableResolver", "allowDbSetup"):
+        ensure(settings[key]["value"] is False, key+" must be disabled in the network example")
+    for key in ("vpnKey", "peerPublicIp"):
+        ensure(settings[key]["value"] == "", key+" must not require credentials in the safe example")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bicep",default="bicep")
@@ -90,6 +99,27 @@ def main():
             ensure(result.returncode == 0 and not result.stderr.strip(),result.stderr or "Compiler failure")
             build[name] = json.loads(target.read_text(encoding="utf-8-sig"))
             print(f"BUILD {name}.bicep   OK   (no compiler warnings)")
+        params_target = Path(output)/"network-params.json"
+        clean_env = dict(os.environ, KH_LOCATION="westeurope")
+        for key in ("KH_VPN_KEY", "KH_VPN_PEER"):
+            clean_env.pop(key, None)
+        result = subprocess.run([helper, "build-params",
+                                 str(ROOT/"azure"/"params"/"network.example.bicepparam"),
+                                 "--outfile", str(params_target)], env=clean_env,
+                                text=True, capture_output=True, check=False)
+        ensure(result.returncode == 0 and not result.stderr.strip(), result.stderr or "Parameter build failure")
+        params = json.loads(params_target.read_text(encoding="utf-8-sig"))
+        validate_network_example(params)
+        print("PASS  Network example compiles without VPN secrets; gateway and resolver remain disabled")
+        for flag in ("enableVpn", "enableResolver", "allowDbSetup"):
+            altered = deepcopy(params)
+            altered["parameters"][flag]["value"] = True
+            try:
+                validate_network_example(altered)
+            except ValueError:
+                print("PASS  Rejected deliberately enabled example flag  |  "+flag)
+            else:
+                raise RuntimeError("Unsafe example accepted")
     controls(build)
     print("PASS  Non-overlapping networks, four NSGs, gateway exception and peering pair")
     print("PASS  Private endpoints, disabled public access, HTTPS and secure parameters")

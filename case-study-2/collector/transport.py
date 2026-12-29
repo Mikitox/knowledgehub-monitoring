@@ -31,6 +31,8 @@ def send_measurements(measurements):
 
     sent = 0
     with requests.Session() as session:
+        # Private service traffic must not inherit a system HTTP proxy or netrc.
+        session.trust_env = False
         for record in measurements:
             payload = {field: record[field] for field in ("hostname", "metric", "value")}
             try:
