@@ -4,6 +4,8 @@
 
 ## High-level topology
 
+Editable companion: [Knowledge-Hub-Hybrid-Current.drawio](Knowledge-Hub-Hybrid-Current.drawio). This is a new logical design, not an edit of the earlier private diagram. XML structure verified; visual review in diagrams.net remains recommended.
+
 ```mermaid
 flowchart TB
   subgraph LIB["Library on-premises (GNS3)"]
