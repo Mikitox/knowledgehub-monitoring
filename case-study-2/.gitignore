@@ -1,0 +1,30 @@
+.venv/
+__pycache__/
+instance/
+collector/*.db
+collector/*.csv
+*.sqlite3
+.env
+*.bicepparam
+evidence/*.log
+!azure/params/*.example.bicepparam
+*.parameters.json
+*.bicepparam.json
+*.pem
+*.key
+*secret*
+*.pfx
+*.log
+.env.*
+
+# Generated evidence and release archives stay local.
+evidence/
+release/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.csv
+*.zip
+# This is the CS2 API backend, not the ignored CS1 experiment.
+!storage.py

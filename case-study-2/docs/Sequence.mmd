@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant U as Ubuntu collector
+    participant L as Local SQLite
+    participant D as AD DNS and resolver
+    participant A as Private Flask API
+    participant M as MySQL
+    U->>L: Save measurement with time and unit
+    U->>D: Resolve normal app hostname
+    D-->>U: Private endpoint address
+    U->>A: HTTPS POST over VPN with API key
+    alt Invalid key or input
+        A-->>U: 401 or validation error
+    else Valid measurement
+        A->>M: Parameterised INSERT over TLS
+        alt Commit succeeds
+            M-->>A: Row ID
+            A-->>U: 201 with ID and UTC receipt
+        else Database unavailable
+            A-->>U: 503 without database details
+        end
+    end
+    Note over U,L: Local history remains after an upload error

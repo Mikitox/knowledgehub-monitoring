@@ -1,0 +1,19 @@
+name: knowledgehub-cs2
+services:
+  api:
+    image: knowledgehub-cs2-api:lab
+    build: .
+    ports:
+      - "127.0.0.1:18080:8000"
+    environment:
+      KH_API_KEY: ${KH_API_KEY:?Set KH_API_KEY for this local lab}
+      KH_DB_BACKEND: sqlite
+    volumes:
+      - measurements:/srv/kh/instance
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  measurements:

@@ -223,3 +223,7 @@ Measurements are collected once per execution rather than continuously.
 Historical reports retrieve records from the SQLite database and filter them in Python. This works for a small project, but a database query would be more efficient for larger datasets.
 
 The application does not currently provide automatic alerts or notifications.
+
+## Case Study 2 - Hybrid monitoring
+
+The extended collector, Flask API, local database integration, Docker lab and Bicep templates are in [case-study-2](case-study-2/README.md). The root CS1 implementation and previous task history stay intact. The CS2 directory contains source and offline checks; Azure deployment and VPN verification remain pending.

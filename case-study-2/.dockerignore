@@ -1,0 +1,7 @@
+**
+!requirements.txt
+!app.py
+!storage.py
+!wsgi.py
+!Dockerfile
+!.dockerignore

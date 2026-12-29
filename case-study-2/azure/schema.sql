@@ -1,0 +1,10 @@
+CREATE DATABASE IF NOT EXISTS knowledgehub;
+USE knowledgehub;
+
+CREATE TABLE IF NOT EXISTS metrics (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    hostname VARCHAR(253) NOT NULL,
+    metric VARCHAR(64) NOT NULL,
+    value DOUBLE NOT NULL,
+    received_at DATETIME NOT NULL
+);
