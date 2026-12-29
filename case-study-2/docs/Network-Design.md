@@ -5,7 +5,7 @@
 ## High-level topology
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph LIB["Library on-premises (GNS3)"]
     AD["AD / DNS<br/>192.168.10.10"]
     MON["Ubuntu monitoring<br/>192.168.10.30"]
