@@ -16,7 +16,7 @@ This folder extends the root CS1 collector without changing its original code or
 | `docs/` | Sequence diagram source, references, network and deployment notes |
 | `app.py`, `storage.py`, `wsgi.py` | Flask request checks, database writes and Gunicorn entry point |
 | `collector/` | Extended CS1 command line program, HTTPS transport and optional Azure Monitor readings |
-| `tests/` | 23 tests. Azure Monitor responses are fixtures; Compose safety controls are tested without Docker |
+| `tests/` | 23 unit tests plus standalone package validation. Azure Monitor responses are fixtures; Compose safety controls are tested without Docker |
 | `scripts/` | Repeatable local checks, packaging, database setup and private DNS checks |
 | `Dockerfile`, `compose.yaml` | Flavor B image and optional laptop service on 127.0.0.1 only |
 | `azure/` | Five Bicep entry points, shared modules, environment-based parameter examples and SQL schema |
@@ -33,6 +33,7 @@ $python = ".\.venv\Scripts\python.exe"
 & $python -m unittest discover -s tests -v
 & $python scripts\local_check.py
 & $python scripts\check_tools.py
+& $python scripts\package_check.py
 ```
 
 The local check uses temporary databases and a one-run key. It checks both accepted and rejected requests. A plain CS1 collection remains available with `python collector/monitoring.py collect --metrics cpu memory disk`. The optional `--send` flag requires `KH_API_KEY` and `KH_API_URL`. Existing CS1 history stays in the original repository. This package contains no old database. Uploads bypass inherited system proxy and netrc settings so a private endpoint is reached directly; the URL must be HTTPS except for the explicit loopback development endpoint.
@@ -86,4 +87,4 @@ CPU, disk and memory values are percentages. Cloud metrics are named `api_http_5
 
 ## Further references
 
-The Azure operator notes are separate from the student report in [docs/Runbook.md](docs/Runbook.md). [docs/Validation.md](docs/Validation.md) records requirement coverage, tested outcomes and outstanding live acceptance checks. [docs/FlavorB-Comparison.md](docs/FlavorB-Comparison.md) compares the core hosting choice and container alternative; [docs/Endpoint-Management-Design.md](docs/Endpoint-Management-Design.md) contains the proposed Intune enrollment, profiles and compliance design. [docs/Network-Design.md](docs/Network-Design.md) maps the logical hybrid topology and subnet controls to the Bicep source. [docs/Sources.md](docs/Sources.md) lists the project evidence and technical references. The current work does not include Azure spending, tenant changes, portal screenshots or a claim that the school tunnel works.
+The Azure operator notes are separate from the student report in [docs/Runbook.md](docs/Runbook.md). [docs/Validation.md](docs/Validation.md) records requirement coverage, tested outcomes and outstanding live acceptance checks. [docs/FlavorB-Comparison.md](docs/FlavorB-Comparison.md) compares the core hosting choice and container alternative; [docs/Endpoint-Management-Design.md](docs/Endpoint-Management-Design.md) contains the proposed Intune enrollment, profiles and compliance design. [docs/Network-Design.md](docs/Network-Design.md) maps the logical hybrid topology and subnet controls to the Bicep source. [docs/Sources.md](docs/Sources.md) lists the project evidence and technical references. [docs/Project-Progress.md](docs/Project-Progress.md) records the SQL-to-MySQL design change, updated plan and risk register. The current work does not include Azure spending, tenant changes, portal screenshots or a claim that the school tunnel works.

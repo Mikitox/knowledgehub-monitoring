@@ -30,6 +30,7 @@ This register separates a verified local result from a design or template, and f
 | L06 | Direct non-root container with disposable SQLite | Passed in the earlier laptop container test |
 | L07 | Persistent Compose deployment on Windows, 29 December 2026 12:20 UTC | Passed: loopback port, non-root UID/GID, read-only filesystem; HTTP 201 accepted, 401/400 rejected; row survives restart and container recreation; second receipt advances; logs omit the session key; isolated resources removed |
 | L08 | Offline Compose guard tests: local context, existing resources/image, occupied port, runtime security/row mismatch | Five checks passed. They prevent accidental remote or existing project use; tests use mocks where appropriate. |
+| L09 | Fresh package content and startup check; overwrite, missing file and key rejection, invalid and unauthenticated input | Passed in isolated Linux lab and on Windows; exact stored row from extracted WSGI app; no network or Azure. |
 
 ### Reproducible commands
 
@@ -40,6 +41,7 @@ $python = ".\.venv\Scripts\python.exe"
 & $python -m unittest discover -s tests -v
 & $python scripts/local_check.py
 & $python scripts/check_tools.py
+& $python scripts/package_check.py
 & $python scripts/compose_check.py
 & $python scripts/check_templates.py
 ```
