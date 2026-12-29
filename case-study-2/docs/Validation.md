@@ -31,6 +31,9 @@ This register separates a verified local result from a design or template, and f
 | L07 | Persistent Compose deployment on Windows, 29 December 2026 12:20 UTC | Passed: loopback port, non-root UID/GID, read-only filesystem; HTTP 201 accepted, 401/400 rejected; row survives restart and container recreation; second receipt advances; logs omit the session key; isolated resources removed |
 | L08 | Offline Compose guard tests: local context, existing resources/image, occupied port, runtime security/row mismatch | Five checks passed. They prevent accidental remote or existing project use; tests use mocks where appropriate. |
 | L09 | Fresh package content and startup check; overwrite, missing file and key rejection, invalid and unauthenticated input | Passed in isolated Linux lab and on Windows; exact stored row from extracted WSGI app; no network or Azure. |
+| L10 | Expanded unit checks: backup and restore, private dashboard, offline runner success and failure | 30/30 passed in both isolated Linux lab and Windows, including five history tests and two offline runner tests. |
+| L11 | Simulated API storage outage and recovery | HTTP 503 kept history and created no central row; a NEW reading succeeded after recovery. Passed on Linux and Windows; no automatic replay. |
+| L12 | Combined offline runner with Bicep | All selected steps passed on Linux with five template builds and intentional unsafe configurations rejected; Windows run passed Python/package/loopback stages without Bicep. |
 
 ### Reproducible commands
 

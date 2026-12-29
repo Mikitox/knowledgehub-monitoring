@@ -133,6 +133,17 @@ def verify(work, mysql, logfile):
                 result = session.post(url, headers=h, timeout=8, **body)
                 check(result.status_code == status, f"HTTP {status}  {result.json()['error']}")
             check(query(start) == rows, "All rejected requests left the API database unchanged")
+            if not mysql:
+                from storage import StorageError
+                with patch("storage.SQLiteStorage.save", side_effect=StorageError("Synthetic outage")):
+                    failed = run_cli(source, url, secret, "collect", "--metrics", "memory", "--send")
+                check(failed == 1 and local_count(source) == 5,
+                      "HTTP 503 during simulated storage outage preserved local history")
+                check(query(start) == rows, "Failed write did not create an API row")
+                recovered = run_cli(source, url, secret, "collect", "--metrics", "memory", "--send")
+                check(recovered == 0 and local_count(source) == 6 and len(query(start)) == 4,
+                      "New observation succeeded after recovery; old failed sample was not blindly replayed")
+
     if mysql:
         with patch.dict(os.environ, {"KH_MYSQL_PASSWORD":secrets.token_urlsafe(32)}):
             with serve(create_app(api_key=secret), logfile) as base:
@@ -140,7 +151,7 @@ def verify(work, mysql, logfile):
                                   json=dict(hostname="test", metric="disk", value=7), timeout=12)
                 check(r.status_code == 503 and query(start) == rows, "Invalid database login returned 503 with no insert")
     text = logfile.read_text(encoding="utf-8")
-    check(text.count("status=201") == 3 and "status=401" in text and secret not in text, "Logs contain 201 and 401 without the API key")
+    check(text.count("status=201") == (3 if mysql else 4) and "status=401" in text and secret not in text, "Logs contain 201 and 401 without the API key")
     print(f"RESULT  |  {mode} local integration passed")
 
 

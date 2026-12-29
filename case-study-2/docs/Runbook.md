@@ -13,6 +13,7 @@ python scripts/check_tools.py
 python scripts/compose_check.py
 python scripts/check_templates.py
 python scripts/package_check.py
+python scripts/validate_offline.py --integration --bicep bicep
 python scripts/build_release.py release/new-build.zip
 ```
 
